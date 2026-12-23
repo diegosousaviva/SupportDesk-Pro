@@ -88,6 +88,14 @@ function formatNoteDate(value: string | undefined, fallback: string): string {
   return formatDateTime(fallback).split(",")[0];
 }
 
+function getNoteYear(note: Note): string {
+  if (note.noteDate && /^\d{4}-\d{2}-\d{2}$/.test(note.noteDate)) {
+    return note.noteDate.slice(0, 4);
+  }
+  const date = new Date(note.createdAt);
+  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear());
+}
+
 function getCategoryColor(
   category: NoteCategory
 ):
@@ -164,6 +172,18 @@ function NoteListPage() {
   ] = useState("");
 
   const [storeFilter, setStoreFilter] = useState("");
+  const [yearFilter, setYearFilter] = useState("");
+
+  const availableYears = useMemo(() => {
+    const years = new Set(notes.map(getNoteYear).filter(Boolean));
+    if (yearFilter) years.add(yearFilter);
+    return [...years].sort((first, second) => Number(second) - Number(first));
+  }, [notes, yearFilter]);
+
+  const notesInYear = useMemo(
+    () => yearFilter ? notes.filter((note) => getNoteYear(note) === yearFilter) : notes,
+    [notes, yearFilter],
+  );
 
   const [
     deletingNoteId,
@@ -196,8 +216,8 @@ function NoteListPage() {
     : storeFilter;
   const selectedStore = activeStores.find((store) => String(store.id) === effectiveStoreFilter);
   const notesInSummary = selectedStore
-    ? notes.filter((note) => note.storeId === selectedStore.id)
-    : notes;
+    ? notesInYear.filter((note) => note.storeId === selectedStore.id)
+    : notesInYear;
   const summaryTotalCents = notesInSummary.reduce((total, note) => total + (note.amount == null ? 0 : Math.round(note.amount * 100)), 0);
   const summaryNotesWithAmount = notesInSummary.filter((note) => note.amount != null).length;
 
@@ -210,7 +230,7 @@ function NoteListPage() {
             "pt-BR"
           );
 
-      return notes.filter(
+      return notesInYear.filter(
         (note) => {
           if (effectiveStoreFilter === "none" && note.storeId != null) return false;
           if (effectiveStoreFilter && effectiveStoreFilter !== "none" && String(note.storeId ?? "") !== effectiveStoreFilter) return false;
@@ -236,7 +256,7 @@ function NoteListPage() {
         }
       );
     }, [
-      notes,
+      notesInYear,
       searchTerm,
       effectiveStoreFilter,
     ]);
@@ -441,6 +461,7 @@ function NoteListPage() {
         </Paper>
 
         <Paper variant="outlined" sx={{ p: 2 }}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <FormControl fullWidth>
             <InputLabel id="notes-store-filter-label" htmlFor="notes-store-filter">Filtrar por loja</InputLabel>
             <Select id="notes-store-filter" labelId="notes-store-filter-label" value={effectiveStoreFilter} label="Filtrar por loja" onChange={(event) => setStoreFilter(event.target.value)}>
@@ -449,6 +470,22 @@ function NoteListPage() {
               {activeStores.map((store) => <MenuItem key={store.id} value={String(store.id)}>{store.code} — {store.name}</MenuItem>)}
             </Select>
           </FormControl>
+          <FormControl fullWidth sx={{ maxWidth: { sm: 240 } }}>
+            <InputLabel id="notes-year-filter-label">Filtrar por ano</InputLabel>
+            <Select
+              id="notes-year-filter"
+              labelId="notes-year-filter-label"
+              label="Filtrar por ano"
+              value={yearFilter}
+              onChange={(event) => setYearFilter(event.target.value)}
+            >
+              <MenuItem value="">Todos os anos</MenuItem>
+              {availableYears.map((year) => (
+                <MenuItem key={year} value={year}>{year}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          </Stack>
         </Paper>
 
         {effectiveStoreFilter !== "none" && (
@@ -457,6 +494,7 @@ function NoteListPage() {
               {selectedStore
                 ? `Soma dos valores das notas - ${selectedStore.code} - ${selectedStore.name}`
                 : "Soma dos valores das notas - Todas as lojas"}
+              {yearFilter ? ` - Ano ${yearFilter}` : ""}
             </Typography>
             <Typography variant="h5" fontWeight={700}>
               {(summaryTotalCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
@@ -521,7 +559,7 @@ function NoteListPage() {
         ) : filteredNotes.length ===
           0 ? (
           <Alert severity="info">
-            Nenhuma nota corresponde à pesquisa informada.
+            Nenhuma nota corresponde à pesquisa e aos filtros selecionados.
           </Alert>
         ) : (
           <Stack spacing={2}>

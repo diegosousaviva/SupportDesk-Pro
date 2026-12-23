@@ -268,6 +268,8 @@ export default function TicketListPage() {
     priorityFilter,
     categoryFilter,
     technicianFilter,
+    startDate,
+    endDate,
 
     hasActiveFilters,
 
@@ -276,6 +278,8 @@ export default function TicketListPage() {
     setPriorityFilter,
     setCategoryFilter,
     setTechnicianFilter,
+    setStartDate,
+    setEndDate,
 
     clearFilters,
   } = useTicketFilters(
@@ -571,6 +575,10 @@ export default function TicketListPage() {
         />
 
         <TicketFilters
+          startDate={startDate}
+          endDate={endDate}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
           searchTerm={
             searchTerm
           }

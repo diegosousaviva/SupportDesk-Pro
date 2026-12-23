@@ -73,6 +73,12 @@ export function useTicketSorting(
             secondTicket.id;
         }
 
+        if (sortField === "createdAt") {
+          comparison =
+            (Date.parse(firstTicket.createdAt) || 0) -
+            (Date.parse(secondTicket.createdAt) || 0);
+        }
+
         if (sortField === "title") {
           comparison =
             firstTicket.title.localeCompare(

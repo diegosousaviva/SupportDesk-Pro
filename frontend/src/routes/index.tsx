@@ -61,6 +61,8 @@ const ForbiddenPage = lazy(
     )
 );
 
+const PharmacyPopularPage = lazy(() => import("../pages/PharmacyPopular/PharmacyPopularPage"));
+
 const ChangePasswordPage = lazy(
   () =>
     import(
@@ -109,6 +111,11 @@ function AppRoutes() {
         {
           path: "/403",
           element: <ForbiddenPage />,
+        },
+
+        {
+          path: "/farmacia-popular",
+          element: <PharmacyPopularPage />,
         },
 
         ...protectedRoutes,

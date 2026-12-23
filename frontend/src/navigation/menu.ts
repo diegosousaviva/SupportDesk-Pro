@@ -4,6 +4,7 @@ import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import NoteAltIcon from "@mui/icons-material/NoteAlt";
+import LocalPharmacyOutlinedIcon from "@mui/icons-material/LocalPharmacyOutlined";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
 import StoreIcon from "@mui/icons-material/Store";
@@ -57,6 +58,12 @@ export const navigationSections:
           icon: NoteAltIcon,
           permission:
             Permissions.notes.view,
+        },
+        {
+          id: "pharmacyPopular",
+          label: "Farmácia Popular",
+          path: "/farmacia-popular",
+          icon: LocalPharmacyOutlinedIcon,
         },
       ],
     },

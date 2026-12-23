@@ -17,6 +17,7 @@ import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import dataRoutes from "./routes/dataRoutes.js";
+import pharmacyPopularRoutes from "./routes/pharmacyPopularRoutes.js";
 
 const app = express();
 
@@ -213,6 +214,8 @@ app.use(
   "/api/data",
   dataRoutes
 );
+
+app.use("/api/pharmacy-popular", pharmacyPopularRoutes);
 
 /*
  * Rota principal

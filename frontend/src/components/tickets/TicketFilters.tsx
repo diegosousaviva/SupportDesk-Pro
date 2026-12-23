@@ -45,6 +45,10 @@ interface TicketFiltersProps {
   categoryFilter: TicketCategoryFilter;
 
   technicianFilter: TicketTechnicianFilter;
+  startDate: string;
+  endDate: string;
+  setStartDate: (value: string) => void;
+  setEndDate: (value: string) => void;
 
   categories: string[];
 
@@ -81,6 +85,10 @@ export default function TicketFilters({
   priorityFilter,
   categoryFilter,
   technicianFilter,
+  startDate,
+  endDate,
+  setStartDate,
+  setEndDate,
   categories,
   technicians,
   filteredTicketsCount,
@@ -121,7 +129,7 @@ export default function TicketFilters({
           >
             Encontre chamados por texto,
             status, prioridade,
-            categoria ou técnico.
+            categoria, técnico ou data de abertura.
           </Typography>
         </Box>
 
@@ -251,7 +259,7 @@ export default function TicketFilters({
             size={{
               xs: 12,
               sm: 6,
-              md: 4,
+              md: 6,
             }}
           >
             <FormControl fullWidth>
@@ -292,7 +300,7 @@ export default function TicketFilters({
             size={{
               xs: 12,
               sm: 6,
-              md: 4,
+              md: 6,
             }}
           >
             <FormControl fullWidth>
@@ -340,12 +348,43 @@ export default function TicketFilters({
             </FormControl>
           </Grid>
 
-          <Grid
-            size={{
-              xs: 12,
-              md: 4,
-            }}
-          >
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <TextField
+              id="ticket-start-date"
+              name="startDate"
+              label="Data de abertura inicial"
+              type="date"
+              fullWidth
+              value={startDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              slotProps={{
+                inputLabel: { shrink: true },
+                htmlInput: { max: endDate || undefined },
+              }}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <TextField
+              id="ticket-end-date"
+              name="endDate"
+              label="Data de abertura final"
+              type="date"
+              fullWidth
+              value={endDate}
+              onChange={(event) => setEndDate(event.target.value)}
+              error={Boolean(startDate && endDate && startDate > endDate)}
+              helperText={startDate && endDate && startDate > endDate
+                ? "A data final deve ser igual ou posterior à inicial."
+                : undefined}
+              slotProps={{
+                inputLabel: { shrink: true },
+                htmlInput: { min: startDate || undefined },
+              }}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 4 }}>
             <Button
               fullWidth
               variant="outlined"

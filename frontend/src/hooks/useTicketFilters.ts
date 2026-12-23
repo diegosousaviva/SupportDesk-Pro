@@ -47,6 +47,8 @@ export interface UseTicketFiltersResult {
   categoryFilter: TicketCategoryFilter;
 
   technicianFilter: TicketTechnicianFilter;
+  startDate: string;
+  endDate: string;
 
   hasActiveFilters: boolean;
 
@@ -71,6 +73,8 @@ export interface UseTicketFiltersResult {
   >;
 
   clearFilters: () => void;
+  setStartDate: Dispatch<SetStateAction<string>>;
+  setEndDate: Dispatch<SetStateAction<string>>;
 }
 
 export function useTicketFilters(
@@ -78,6 +82,8 @@ export function useTicketFilters(
 ): UseTicketFiltersResult {
   const [searchTerm, setSearchTerm] =
     useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   const [statusFilter, setStatusFilter] =
     useState<TicketStatusFilter>(
@@ -130,6 +136,10 @@ export function useTicketFilters(
     const normalizedSearch = searchTerm
       .trim()
       .toLowerCase();
+    const startTime = startDate ? new Date(startDate + "T00:00:00").getTime() : -Infinity;
+    const endBoundary = endDate ? new Date(endDate + "T00:00:00") : null;
+    endBoundary?.setDate(endBoundary.getDate() + 1);
+    const endTime = endBoundary?.getTime() ?? Infinity;
 
     return tickets.filter((ticket) => {
       const matchesSearch =
@@ -173,12 +183,17 @@ export function useTicketFilters(
             ticket.assignedTechnicianId
           ) === technicianFilter);
 
+      const createdTime = new Date(ticket.createdAt).getTime();
+      const matchesDate = (!startDate && !endDate) ||
+        (createdTime >= startTime && createdTime < endTime);
+
       return (
         matchesSearch &&
         matchesStatus &&
         matchesPriority &&
         matchesCategory &&
-        matchesTechnician
+        matchesTechnician &&
+        matchesDate
       );
     });
   }, [
@@ -188,9 +203,13 @@ export function useTicketFilters(
     statusFilter,
     technicianFilter,
     tickets,
+    startDate,
+    endDate,
   ]);
 
   const hasActiveFilters =
+    startDate !== "" ||
+    endDate !== "" ||
     searchTerm.trim() !== "" ||
     statusFilter !== ALL_STATUS_VALUE ||
     priorityFilter !==
@@ -203,6 +222,8 @@ export function useTicketFilters(
   const clearFilters =
     useCallback((): void => {
       setSearchTerm("");
+      setStartDate("");
+      setEndDate("");
 
       setStatusFilter(
         ALL_STATUS_VALUE
@@ -230,6 +251,8 @@ export function useTicketFilters(
     priorityFilter,
     categoryFilter,
     technicianFilter,
+    startDate,
+    endDate,
 
     hasActiveFilters,
 
@@ -238,6 +261,8 @@ export function useTicketFilters(
     setPriorityFilter,
     setCategoryFilter,
     setTechnicianFilter,
+    setStartDate,
+    setEndDate,
 
     clearFilters,
   };

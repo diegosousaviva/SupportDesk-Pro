@@ -27,6 +27,7 @@ export type TicketSortDirection = "asc" | "desc";
 
 export type TicketSortField =
   | "id"
+  | "createdAt"
   | "title"
   | "category"
   | "technician"
@@ -46,6 +47,16 @@ interface TicketTableProps {
   onAssign?: (id: number) => void;
   onClose?: (id: number) => void;
   onDelete?: (id: number) => void;
+}
+
+const openingDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
+function formatOpeningDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Não informada" : openingDateFormatter.format(date);
 }
 
 function TicketTable({
@@ -106,7 +117,7 @@ function TicketTable({
       >
         <Table
           sx={{
-            minWidth: hasActions ? 980 : 850,
+            minWidth: hasActions ? 1130 : 1000,
             tableLayout: "auto",
           }}
         >
@@ -121,6 +132,16 @@ function TicketTable({
                   onClick={() => onSort("id")}
                 >
                   <strong>ID</strong>
+                </TableSortLabel>
+              </TableCell>
+
+              <TableCell sortDirection={getSortDirection("createdAt")}>
+                <TableSortLabel
+                  active={sortField === "createdAt"}
+                  direction={getTableSortDirection("createdAt")}
+                  onClick={() => onSort("createdAt")}
+                >
+                  <strong>Data de abertura</strong>
                 </TableSortLabel>
               </TableCell>
 
@@ -216,6 +237,10 @@ function TicketTable({
               >
                 <TableCell>
                   #{ticket.id}
+                </TableCell>
+
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {formatOpeningDate(ticket.createdAt)}
                 </TableCell>
 
                 <TableCell>
@@ -376,7 +401,7 @@ function TicketTable({
             {tickets.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={hasActions ? 8 : 7}
+                  colSpan={hasActions ? 9 : 8}
                   align="center"
                   sx={{ py: 6 }}
                 >
